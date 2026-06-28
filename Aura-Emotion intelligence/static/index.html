@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aura — Real-time facial emotion detection powered by deep learning. Analyze emotions live with multi-face tracking, 7-dimensional analysis, and session analytics.">
+    <title>Aura | Real-Time Emotion Intelligence</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Skip to content -->
+    <a href="#main-content" class="skip-link" id="skip-link">Skip to main content</a>
+
+    <!-- Ambient Background -->
+    <div class="ambient-background" id="ambient-bg" aria-hidden="true"></div>
+
+    <!-- ═══════════════ NAVIGATION ═══════════════ -->
+    <nav class="top-nav" role="navigation" aria-label="Main navigation">
+        <a href="#hero" class="logo" aria-label="Aura — Back to top">Aura<span>.</span></a>
+
+        <div class="nav-links" id="nav-links" role="menubar">
+            <a href="#hero" role="menuitem" data-section="hero">Home</a>
+            <a href="#dashboard" role="menuitem" data-section="dashboard">Live Demo</a>
+            <a href="#features" role="menuitem" data-section="features">Features</a>
+            <a href="#analytics-preview" role="menuitem" data-section="analytics-preview">Analytics</a>
+            <a href="#tech" role="menuitem" data-section="tech">Technology</a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="settings-btn" id="open-settings" aria-label="Open settings panel">
+                <i class="fa-solid fa-gear" aria-hidden="true"></i>
+            </button>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile nav overlay -->
+    <div class="mobile-nav-overlay" id="mobile-nav-overlay" aria-hidden="true">
+        <div class="mobile-nav-content">
+            <a href="#hero" class="mobile-nav-link">Home</a>
+            <a href="#dashboard" class="mobile-nav-link">Live Demo</a>
+            <a href="#features" class="mobile-nav-link">Features</a>
+            <a href="#analytics-preview" class="mobile-nav-link">Analytics</a>
+            <a href="#tech" class="mobile-nav-link">Technology</a>
+        </div>
+    </div>
+
+    <!-- ═══════════════ ONBOARDING MODAL ═══════════════ -->
+    <div class="onboarding-overlay" id="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+        <div class="onboarding-card">
+            <!-- Step 1 -->
+            <div class="onboarding-step active" data-step="1">
+                <div class="onboarding-icon">
+                    <i class="fa-solid fa-video" aria-hidden="true"></i>
+                </div>
+                <h2 id="onboarding-title">Camera Access Required</h2>
+                <p>Aura uses your device camera to detect faces and analyze emotions in real time. Your video feed is processed locally — no data leaves your device.</p>
+            </div>
+            <!-- Step 2 -->
+            <div class="onboarding-step" data-step="2">
+                <div class="onboarding-icon">
+                    <i class="fa-solid fa-brain" aria-hidden="true"></i>
+                </div>
+                <h2>How It Works</h2>
+                <p>Our neural engine detects facial expressions and classifies them across 7 emotion dimensions: Happy, Sad, Angry, Surprise, Fear, Disgust, and Neutral — all in real time.</p>
+            </div>
+            <!-- Step 3 -->
+            <div class="onboarding-step" data-step="3">
+                <div class="onboarding-icon">
+                    <i class="fa-solid fa-rocket" aria-hidden="true"></i>
+                </div>
+                <h2>Ready to Begin</h2>
+                <p>Click below to grant camera access and launch the emotion detection engine. You can adjust settings, export data, and capture snapshots at any time.</p>
+            </div>
+
+            <div class="onboarding-dots" role="tablist" aria-label="Onboarding steps">
+                <button class="dot active" data-goto="1" role="tab" aria-selected="true" aria-label="Step 1"></button>
+                <button class="dot" data-goto="2" role="tab" aria-selected="false" aria-label="Step 2"></button>
+                <button class="dot" data-goto="3" role="tab" aria-selected="false" aria-label="Step 3"></button>
+            </div>
+
+            <div class="onboarding-actions">
+                <button class="onboarding-skip" id="onboarding-skip" aria-label="Skip onboarding">Skip</button>
+                <button class="onboarding-next" id="onboarding-next">
+                    <span>Next</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SETTINGS DRAWER ═══════════════ -->
+    <div class="settings-drawer" id="settings-drawer" role="complementary" aria-label="Settings panel">
+        <div class="drawer-header">
+            <h3>Settings</h3>
+            <button id="close-settings" aria-label="Close settings panel">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        <div class="setting-group">
+            <h4 class="setting-group-title">Detection</h4>
+            <div class="setting-item">
+                <label for="confidence-threshold">Confidence Threshold</label>
+                <div class="range-wrapper">
+                    <input type="range" id="confidence-threshold" min="0" max="80" value="30" step="5" aria-label="Detection confidence threshold percentage">
+                    <span class="range-value" id="threshold-value">30%</span>
+                </div>
+            </div>
+            <div class="setting-item">
+                <label for="camera-source">Camera Source</label>
+                <select id="camera-source" aria-label="Select camera device">
+                    <option value="">Default</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h4 class="setting-group-title">Display</h4>
+            <div class="setting-item">
+                <label for="toggle-boxes">Bounding Boxes</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggle-boxes" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <label for="toggle-ambient">Ambient Background</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggle-ambient" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="setting-group">
+            <h4 class="setting-group-title">Audio</h4>
+            <div class="setting-item">
+                <label for="toggle-sound">UI Sounds</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="toggle-sound">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings backdrop -->
+    <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+
+    <!-- ═══════════════ TOAST NOTIFICATIONS ═══════════════ -->
+    <div id="toast-container" role="status" aria-live="polite"></div>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main id="main-content">
+
+        <!-- ─── 1. HERO ─── -->
+        <section id="hero" class="fullscreen-section" aria-labelledby="hero-heading">
+            <div class="hero-content">
+                <h1 id="hero-heading" class="stagger-text">
+                    <span class="word">Perceive</span>
+                    <span class="word">Beyond</span>
+                    <span class="word">The</span>
+                    <span class="word highlight-word">Surface.</span>
+                </h1>
+                <p class="tagline">Real-time facial emotion analysis powered by deep learning.</p>
+                <a href="#dashboard" class="cta-button" id="hero-cta">
+                    <span>Launch Live Detection</span>
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="hero-particles" id="hero-particles" aria-hidden="true"></div>
+        </section>
+
+        <!-- ─── 2. LIVE DETECTION DASHBOARD ─── -->
+        <section id="dashboard" class="dashboard-section" aria-labelledby="dashboard-heading">
+            <div class="dashboard-header">
+                <h2 id="dashboard-heading">Neural Engine Dashboard</h2>
+                <div class="status-indicator">
+                    <span class="pulse-dot" id="connection-dot" aria-hidden="true"></span>
+                    <span id="connection-status">Awaiting Initialization...</span>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Main Video Feed -->
+                <div class="video-panel glass-panel">
+                    <div class="video-container">
+                        <video id="webcam" autoplay playsinline muted aria-label="Live webcam feed"></video>
+                        <canvas id="overlay" aria-hidden="true"></canvas>
+
+                        <!-- DOM-based emotion labels (for crossfade) -->
+                        <div class="emotion-labels-layer" id="emotion-labels-layer" aria-live="polite"></div>
+
+                        <div class="empty-state" id="empty-state">
+                            <i class="fa-solid fa-user-large-slash" aria-hidden="true"></i>
+                            <p>No face detected</p>
+                            <span>Center yourself in the frame</span>
+                        </div>
+
+                        <!-- Camera blocked / error state -->
+                        <div class="camera-blocked-state" id="camera-blocked-state">
+                            <i class="fa-solid fa-video-slash" aria-hidden="true"></i>
+                            <p id="camera-error-title">Camera Unavailable</p>
+                            <span id="camera-error-detail">Please close other apps using your camera and try again.</span>
+                            <button class="retry-btn" id="btn-retry-camera" aria-label="Retry camera access">
+                                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                                <span>Retry Camera</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="video-controls">
+                        <button id="btn-snapshot" class="icon-btn" aria-label="Capture screenshot as PNG">
+                            <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                            <span class="btn-tooltip">Snapshot</span>
+                        </button>
+                        <button id="btn-export" class="icon-btn" aria-label="Export session data as JSON">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            <span class="btn-tooltip">Export</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Side Panel -->
+                <div class="side-panel">
+                    <!-- Session Stats -->
+                    <div class="stats-panel glass-panel">
+                        <h3>Session Analytics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-label">Primary Emotion</span>
+                                <span class="stat-value" id="stat-dominant">—</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Duration</span>
+                                <span class="stat-value" id="stat-duration">00:00</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Volatility</span>
+                                <span class="stat-value" id="stat-changes">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Chart -->
+                    <div class="confidence-panel glass-panel">
+                        <h3>Confidence Matrix</h3>
+                        <div class="chart-container">
+                            <canvas id="confidenceChart" aria-label="Radar chart showing emotion confidence distribution"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="timeline-panel glass-panel full-width">
+                    <h3>Emotion Timeline <span class="timeline-window">(60s rolling)</span></h3>
+                    <div class="chart-container timeline-container">
+                        <canvas id="timelineChart" aria-label="Line chart showing emotion history over time"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── 3. FEATURES SHOWCASE ─── -->
+        <section id="features" class="features-section" aria-labelledby="features-heading">
+            <div class="section-header">
+                <h2 id="features-heading">Engineered for Precision</h2>
+                <p>Advanced capabilities packed into a seamless web experience.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-users-viewfinder" aria-hidden="true"></i></div>
+                    <h3>Multi-Face Tracking</h3>
+                    <p>Simultaneously detect and analyze every face in frame with independent bounding boxes and emotion labels.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+                    <h3>7-Dimensional Analysis</h3>
+                    <p>Full confidence distribution across Happy, Sad, Angry, Surprise, Fear, Disgust, and Neutral — not just the top prediction.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-timeline" aria-hidden="true"></i></div>
+                    <h3>Session Analytics</h3>
+                    <p>Rolling 60-second emotion timeline, session duration tracking, and volatility metrics updated in real time.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-file-export" aria-hidden="true"></i></div>
+                    <h3>Data Export</h3>
+                    <p>Export timestamped session logs as JSON with a single click. Full emotion readings for offline analysis.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-camera-retro" aria-hidden="true"></i></div>
+                    <h3>Snapshot Capture</h3>
+                    <p>Save the current video frame with detection overlay as a high-res PNG — perfect for documentation or sharing.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></div>
+                    <h3>Adaptive Settings</h3>
+                    <p>Fine-tune confidence thresholds, toggle overlays, switch cameras, and control ambient effects from the settings panel.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div>
+                    <h3>Ambient Intelligence</h3>
+                    <p>The interface subtly shifts its ambient lighting to reflect the dominant detected emotion — immersive and responsive.</p>
+                </div>
+                <div class="feature-card glass-panel gs-reveal">
+                    <div class="feature-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></div>
+                    <h3>Edge Processing</h3>
+                    <p>WebSocket-powered frame transmission with local rendering ensures sub-second latency right in your browser.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── 4. ANALYTICS DASHBOARD PREVIEW ─── -->
+        <section id="analytics-preview" class="analytics-section" aria-labelledby="analytics-heading">
+            <div class="section-header">
+                <h2 id="analytics-heading">Session Intelligence</h2>
+                <p>Every session generates rich analytics. Here's what a typical analysis looks like.</p>
+            </div>
+
+            <div class="analytics-grid">
+                <!-- Sample Stats -->
+                <div class="analytics-stat-row">
+                    <div class="analytics-stat glass-panel gs-reveal">
+                        <span class="analytics-stat-number" data-target="847">0</span>
+                        <span class="analytics-stat-label">Frames Analyzed</span>
+                    </div>
+                    <div class="analytics-stat glass-panel gs-reveal">
+                        <span class="analytics-stat-number" data-target="94">0</span>
+                        <span class="analytics-stat-label">Avg Confidence %</span>
+                    </div>
+                    <div class="analytics-stat glass-panel gs-reveal">
+                        <span class="analytics-stat-number" data-target="23">0</span>
+                        <span class="analytics-stat-label">Emotion Shifts</span>
+                    </div>
+                    <div class="analytics-stat glass-panel gs-reveal">
+                        <span class="analytics-stat-number" data-target="7">0</span>
+                        <span class="analytics-stat-label">Emotions Detected</span>
+                    </div>
+                </div>
+
+                <!-- Sample Charts -->
+                <div class="analytics-charts-row">
+                    <div class="analytics-chart-card glass-panel gs-reveal">
+                        <h3>Emotion Distribution</h3>
+                        <div class="chart-container">
+                            <canvas id="previewBarChart" aria-label="Bar chart showing sample emotion distribution"></canvas>
+                        </div>
+                    </div>
+                    <div class="analytics-chart-card glass-panel gs-reveal">
+                        <h3>Confidence Over Time</h3>
+                        <div class="chart-container">
+                            <canvas id="previewLineChart" aria-label="Line chart showing sample confidence trends"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── 5. PROCESS OVERVIEW (The Pipeline) ─── -->
+        <section id="how-it-works" class="flow-section" aria-labelledby="pipeline-heading">
+            <div class="section-header">
+                <h2 id="pipeline-heading">The Pipeline</h2>
+                <p>From pixel to prediction in milliseconds.</p>
+            </div>
+            <div class="flow-container">
+                <div class="flow-step gs-flow">
+                    <div class="step-number">01</div>
+                    <div class="step-icon"><i class="fa-solid fa-video" aria-hidden="true"></i></div>
+                    <h3>Capture</h3>
+                    <p>Browser MediaDevices API accesses local camera with configurable resolution and source.</p>
+                </div>
+                <div class="flow-connector gs-flow" aria-hidden="true"></div>
+                <div class="flow-step gs-flow">
+                    <div class="step-number">02</div>
+                    <div class="step-icon"><i class="fa-solid fa-compress" aria-hidden="true"></i></div>
+                    <h3>Compress</h3>
+                    <p>Frames encoded to optimized base64 JPEG at 50% quality for minimal WebSocket payload.</p>
+                </div>
+                <div class="flow-connector gs-flow" aria-hidden="true"></div>
+                <div class="flow-step gs-flow">
+                    <div class="step-number">03</div>
+                    <div class="step-icon"><i class="fa-solid fa-network-wired" aria-hidden="true"></i></div>
+                    <h3>Inference</h3>
+                    <p>DeepFace neural network classifies emotions across 7 dimensions with confidence scoring.</p>
+                </div>
+                <div class="flow-connector gs-flow" aria-hidden="true"></div>
+                <div class="flow-step gs-flow">
+                    <div class="step-number">04</div>
+                    <div class="step-icon"><i class="fa-solid fa-display" aria-hidden="true"></i></div>
+                    <h3>Render</h3>
+                    <p>Results rendered at 60fps via Canvas API with animated overlays and real-time analytics.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── 6. TECHNICAL OVERVIEW ─── -->
+        <section id="tech" class="tech-section" aria-labelledby="tech-heading">
+            <div class="section-header">
+                <h2 id="tech-heading">Under the Hood</h2>
+                <p>Built on proven, production-grade technologies.</p>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-item glass-panel gs-reveal">
+                    <div class="tech-item-icon"><i class="fa-solid fa-brain" aria-hidden="true"></i></div>
+                    <div class="tech-item-text">
+                        <h3>DeepFace</h3>
+                        <p>State-of-the-art facial analysis framework wrapping VGG-Face, FaceNet, and ArcFace models for emotion classification.</p>
+                    </div>
+                </div>
+                <div class="tech-item glass-panel gs-reveal">
+                    <div class="tech-item-icon"><i class="fa-solid fa-eye" aria-hidden="true"></i></div>
+                    <div class="tech-item-text">
+                        <h3>OpenCV + Haar Cascades</h3>
+                        <p>Lightweight face detection pipeline using classical computer vision for reliable, low-latency face localization.</p>
+                    </div>
+                </div>
+                <div class="tech-item glass-panel gs-reveal">
+                    <div class="tech-item-icon"><i class="fa-solid fa-server" aria-hidden="true"></i></div>
+                    <div class="tech-item-text">
+                        <h3>FastAPI + WebSockets</h3>
+                        <p>Async Python backend with persistent WebSocket connections for zero-overhead bidirectional frame streaming.</p>
+                    </div>
+                </div>
+                <div class="tech-item glass-panel gs-reveal">
+                    <div class="tech-item-icon"><i class="fa-solid fa-paintbrush" aria-hidden="true"></i></div>
+                    <div class="tech-item-text">
+                        <h3>Canvas API + GSAP</h3>
+                        <p>Hardware-accelerated 2D rendering with scroll-driven animations for a cinematic, 60fps user experience.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="app-footer" role="contentinfo">
+        <div class="footer-glow" aria-hidden="true"></div>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h2>Aura<span>.</span></h2>
+                <p class="footer-tagline">Real-time emotion intelligence, right in your browser.</p>
+                <p class="copyright">&copy; 2026. Built by <span class="brand-author">Sandeep</span>.</p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <a href="#hero">Home</a>
+                <a href="#dashboard">Live Demo</a>
+                <a href="#features">Features</a>
+                <a href="#analytics-preview">Analytics</a>
+                <a href="#tech">Technology</a>
+            </div>
+
+            <div class="footer-social">
+                <h4>Connect</h4>
+                <div class="social-icons">
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
+                        <i class="fa-brands fa-linkedin-in" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Send email">
+                        <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Portfolio website">
+                        <i class="fa-solid fa-globe" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
